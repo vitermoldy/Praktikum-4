@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laman Admin Interaktif</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #ffffff;
+      color: #222;
+      margin: 0;
+      padding: 20px;
+      transition: 0.3s;
+      text-align: center;
+    }
+
+    .dark-mode {
+      background-color: #1e1e1e;
+      color: #f5f5f5;
+    }
+
+    button {
+      margin: 8px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background-color: #f0f0f0;
+      color: #000;
+      transition: 0.3s;
+      font-size: 15px;
+    }
+
+    button:hover {
+      opacity: 0.8;
+    }
+
+    .dark-btn {
+      background-color: #222;
+      color: #fff;
+    }
+
+    .light-btn {
+      background-color: #fff;
+      color: #000;
+    }
+
+    .card-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background-color: white;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 15px;
+      width: 180px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      position: relative;
+      transition: 0.3s;
+    }
+
+    .dark-mode .card {
+      background-color: #2a2a2a;
+      color: #fff;
+      border: 1px solid #555;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 5px;
+      right: 10px;
+      color: red;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .popup {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .popup-content {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 300px;
+      text-align: left;
+      position: relative;
+    }
+
+    .popup-content input {
+      width: 100%;
+      padding: 8px;
+      margin: 10px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    .popup-content button {
+      width: 100%;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      padding: 10px;
+    }
+
+    .popup-content .close-popup {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      cursor: pointer;
+      color: red;
+      font-weight: bold;
+    }
+
+    .bottom-buttons {
+      margin-top: 25px;
+    }
+
+  </style>
+</head>
+<body>
+    <h1>Demo Proses Javascript</h1>
+  <div class="top-buttons">
+    <button id="modeBtn" class="dark-btn">🌙 Mode Malam</button>
+    <button id="addCardBtn">➕ Tambah Card</button>
+  </div>
+
+  <div class="card-container" id="cardContainer"></div>
+
+  <div class="bottom-buttons">
+    <button id="formBtn">📋 Tampilkan Form</button>
+    <button id="nimBtn">🔍 Cari KOM Mahasiswa</button>
+  </div>
+
+  <div class="popup" id="popupForm">
+    <div class="popup-content">
+      <span class="close-popup" id="closePopup">✖</span>
+      <h3>Formulir Mahasiswa</h3>
+      <label>Nama:</label>
+      <input type="text" placeholder="Masukkan nama">
+      <label>NIM:</label>
+      <input type="text" placeholder="Masukkan NIM">
+      <button>Kirim</button>
+    </div>
+  </div>
+
+  <script>
+    const modeBtn = document.getElementById('modeBtn');
+    const cardContainer = document.getElementById('cardContainer');
+    const popup = document.getElementById('popupForm');
+    const closePopup = document.getElementById('closePopup');
+    const formBtn = document.getElementById('formBtn');
+    const nimBtn = document.getElementById('nimBtn');
+    let darkMode = false;
+    let cardCount = 0;
+
+    modeBtn.addEventListener('click', () => {
+      darkMode = !darkMode;
+      document.body.classList.toggle('dark-mode', darkMode);
+      if (darkMode) {
+        modeBtn.textContent = "☀️ Mode Pagi";
+        modeBtn.classList.remove('dark-btn');
+        modeBtn.classList.add('light-btn');
+      } else {
+        modeBtn.textContent = "🌙 Mode Malam";
+        modeBtn.classList.remove('light-btn');
+        modeBtn.classList.add('dark-btn');
+      }
+    });
+
+    document.getElementById('addCardBtn').addEventListener('click', () => {
+      cardCount++;
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <span class="close-btn">✖</span>
+        <h4>Card ${cardCount}</h4>
+        <p>Ini card ke-${cardCount}</p>
+      `;
+      card.querySelector('.close-btn').addEventListener('click', () => card.remove());
+      cardContainer.appendChild(card);
+    });
+
+    formBtn.addEventListener('click', () => popup.style.display = 'flex');
+    closePopup.addEventListener('click', () => popup.style.display = 'none');
+    window.addEventListener('click', (e) => {
+      if (e.target === popup) popup.style.display = 'none';
+    });
+
+    nimBtn.addEventListener('click', () => {
+      const nim = prompt("Masukkan NIM Mahasiswa TI (contoh: 251402001):");
+      if (!nim) return alert("NIM tidak boleh kosong!");
+      
+      const lastDigit = parseInt(nim.slice(-1));
+      if (isNaN(lastDigit)) return alert("NIM harus berupa angka!");
+
+      if (lastDigit % 3 === 1) {
+        alert(`NIM ${nim} berada di KOM A`);
+      } else if (lastDigit % 3 === 2) {
+        alert(`NIM ${nim} berada di KOM B`);
+      } else {
+        alert(`NIM ${nim} berada di KOM C`);
+      }
+    });
+  </script>
+</body>
+</html>
